@@ -1,0 +1,64 @@
+https://www.hyperstack.cloud/
+paperspace
+run pods
+
+https://drive.google.com/file/d/17EbYdZ0TIBY3aLXTv868MhO4TrJZn7qV/view?usp=sharing
+
+https://drive.google.com/file/d/1weaLe7mCvs8twlNvXz_Qe2X1Llcpfg7B/view?usp=sharing
+
+https://the.earth.li/~sgtatham/putty/latest/w64/putty-64bit-0.83-installer.msi
+
+sudo add-apt-repository ppa:deadsnakes/ppa -y
+
+sudo apt install python3.12 python3.12-venv python3.12-dev -y
+
+python3.12 -m venv .venv
+source .venv/bin/activate
+
+
+pip install --upgrade pip setuptools wheel
+
+pip install --pre vllm==0.10.1+gptoss \
+--extra-index-url https://wheels.vllm.ai/gpt-oss \
+--extra-index-url https://download.pytorch.org/whl/nightly/cu128
+
+vllm serve openai/gpt-oss-20b \
+--port 8000 \
+--gpu-memory-utilization 0.9 \
+--max-model-len 8192
+
+
+watch -n 1 nvidia-smi
+
+curl -X POST "http://185.216.20.22:8000/v1/chat/completions" \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer not-needed" \
+-d '{
+"model": "openai/gpt-oss-20b",
+"messages": [
+{"role": "user", "content": "Explain quantum mechanics"}
+],
+"max_tokens": 20000
+}'
+
+
+pip install openai==0.28
+
+import openai
+openai.api_base = "http://185.216.20.22:8000/v1"
+openai.api_key = "not-needed"
+res = openai.ChatCompletion.create(
+model="openai/gpt-oss-20b",
+messages=[{"role": "user", "content": "Explain quantum mechanics"}],
+stream=True
+)
+for chunk in res:
+    print(chunk.choices[0].delta.get("content", ""), end="", flush=True)
+
+
+
+
+
+
+
+
